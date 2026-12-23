@@ -406,6 +406,11 @@ class RulesMk:
                 if len(line_split_by_equal) == 2:
                     rules_mk_var = line_split_by_equal[0].rstrip(" :")
                     rules_mk_var_value = line_split_by_equal[1].strip()
+                    # A simple assignment captures the referenced value before later redefinitions.
+                    if line_split_by_equal[0].endswith(":"):
+                        reference = re.fullmatch(r"\$\(([^()]+)\)", rules_mk_var_value)
+                        if reference:
+                            rules_mk_var_value = rules_mk_variables.get(reference.group(1), rules_mk_var_value)
                     rules_mk_variables[rules_mk_var] = rules_mk_var_value
             elif ':' in line:
                 # Recipe declaration

@@ -1966,3 +1966,32 @@ OVLDSIGN.OVL_DEP=
 OVLDSIGN.OVL_RECIPE=FILE_TO_OVL_RECIPE
 """
     )
+
+
+def test_nested_simple_variables_in_target_text(tmp_path):
+    rules = RulesMk.from_str("""L_VAR1 := TESTLIB
+L_VAR2 := $(L_VAR1)
+L_VAR3 := $(L_VAR2)
+L_VAR1 := OTHERLIB
+HELLO.PGM: private TEXT = $(L_VAR2)
+HELLO.PGM: HELLO.PGM.RPGLE
+WORLD.PGM: private TEXT = $(L_VAR3)
+WORLD.PGM: WORLD.PGM.RPGLE
+""", tmp_path, tmp_path)
+
+    assert "HELLO.PGM: private TEXT=TESTLIB" in str(rules)
+    assert "WORLD.PGM: private TEXT=TESTLIB" in str(rules)
+
+
+def test_simple_variable_preserves_literal_dollars_and_unknown_references(tmp_path):
+    rules = RulesMk.from_str("""PRICE := $20
+LABEL := $(PRICE)
+UNKNOWN := $(NOT_DEFINED)
+HELLO.PGM: private TEXT = $(LABEL)
+HELLO.PGM: HELLO.PGM.RPGLE
+WORLD.PGM: private TEXT = $(UNKNOWN)
+WORLD.PGM: WORLD.PGM.RPGLE
+""", tmp_path, tmp_path)
+
+    assert "HELLO.PGM: private TEXT=DOLLARESCAPE_20" in str(rules)
+    assert "WORLD.PGM: private TEXT=DOLLARESCAPE_(NOT_DEFINED)" in str(rules)
