@@ -160,11 +160,9 @@ class IProjJson:
         }
 
     def save(self, file_path: str) -> None:
-        """Saves the IBMiJson object to a file"""
-        if not Path(file_path).exists():
-            Path(file_path).touch()
-        with open(file_path, 'w', encoding="utf-8") as f:
-            json.dump(self.__dict__, f, indent=4)
+        """Saves the project to a file"""
+        payload = json.dumps(self.__dict__(), indent=4)
+        Path(file_path).write_text(payload, encoding="utf-8")
 
 
 if __name__ == "__main__":

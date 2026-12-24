@@ -1,3 +1,5 @@
+import pytest
+
 from makei.iproj_json import IProjJson
 from tests.lib.const import DATA_PATH
 from tests.lib.utils import assert_exit_with_code
@@ -118,3 +120,25 @@ def test_iproj_json_setaspgrp_without_iasp_fails():
         description="Test project",
         set_ibm_i_env_cmd=["SETASPGRP ASPGRP(IASP1)"]
     )
+
+
+@pytest.mark.parametrize('existing', [False, True])
+def test_save_round_trip(tmp_path, existing):
+    path = tmp_path / "iproj.json"
+    if existing:
+        path.write_text('{"description":"original"}')
+    project = IProjJson(description="updated", extensions={"custom": {"value": "café"}})
+    project.save(str(path))
+    loaded = IProjJson.from_file(path)
+    assert loaded.description == project.description
+    assert loaded.extensions == project.extensions
+
+
+def test_invalid_extension_preserves_existing_data(tmp_path):
+    path = tmp_path / "iproj.json"
+    original = '{"description":"original"}'
+    path.write_text(original, encoding="utf-8")
+    project = IProjJson(extensions={"invalid": object()})
+    with pytest.raises(TypeError):
+        project.save(str(path))
+    assert path.read_text(encoding="utf-8") == original
