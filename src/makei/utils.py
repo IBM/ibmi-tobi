@@ -4,6 +4,7 @@
 
 import json
 import os
+import re
 import subprocess
 import sys
 import copy
@@ -362,9 +363,10 @@ def make_include_dirs_absolute(job_log_path: str, parameters: str):
     except Exception:
         return parameters
 
-    include_path = []
     include_path_str = parameters[start_of_inc_dir + 1: end_of_inc_dir]
-    include_path = include_path_str.split()
+    # Keep quoted paths intact, including doubled delimiters in nested CL commands.
+    # Match the single-quoted form first so an empty path stays a separate entry.
+    include_path = re.findall(r"'(?:[^']|'')*'(?=\s|$)|''[^']*''(?=\s|$)|\S+", include_path_str)
 
     # pylint: disable=consider-using-enumerate
     for i in range(len(include_path)):
