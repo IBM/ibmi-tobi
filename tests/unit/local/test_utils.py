@@ -10,6 +10,15 @@ from makei.const import TARGET_TARGETGROUPS_MAPPING
 
 # flake8: noqa: E501
 
+@pytest.mark.parametrize("quote", ["'", "''"])
+def test_include_paths_with_spaces(quote):
+    params = (f"INCDIR({quote}shared  headers{quote} {quote}/common headers{quote} "
+              "'local') DBGVIEW(*SOURCE)")
+    expected = (f"INCDIR({quote}/project/shared  headers{quote} {quote}/common headers{quote} "
+                "'/project/local') DBGVIEW(*SOURCE)")
+    assert make_include_dirs_absolute("/project/.logs/joblog.json", params) == expected
+
+
 def test_sanity():
     path = '/a/b/.logs/joblog.json'
     parameters = " some stuff at the begginning  aINCDIR ('PARAM1'   'PARAM2' ''PARAM3'' 'PARAM4' )and some stuff after   "
